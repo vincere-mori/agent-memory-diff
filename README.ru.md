@@ -12,7 +12,7 @@
 
 [English](https://github.com/vincere-mori/agent-memory-diff/blob/main/README.md) | **Русский**
 
-[**Скачать MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Подключить агента**](#подключение) &nbsp; / &nbsp; [**Демо**](#демо) &nbsp; / &nbsp; [**CLI**](#cli)
+[**Скачать MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.1/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Подключить агента**](#подключение) &nbsp; / &nbsp; [**Демо**](#демо) &nbsp; / &nbsp; [**CLI**](#cli)
 
 </div>
 
@@ -28,7 +28,7 @@ npx agent-memory-diff demo
 
 | Что нужно | С чего начать |
 | --- | --- |
-| Дать клиенту инструмент | [Скачай пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb), открой в совместимом клиенте и выбери доверенный Git-репозиторий. |
+| Дать клиенту инструмент | [Скачай пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.1/agent-memory-diff.mcpb), открой в совместимом клиенте и выбери доверенный Git-репозиторий. |
 | Научить агента проверять историю | Установи [Skill](https://github.com/vincere-mori/agent-memory-diff/blob/main/skills/agent-memory-diff/SKILL.md) командой ниже. |
 | Проверить код из терминала | [Установи CLI](#cli) в нужном проекте. |
 
@@ -53,7 +53,7 @@ npx skills add vincere-mori/agent-memory-diff --skill agent-memory-diff
 npx -y agent-memory-diff@0.1.1 mcp --repo /absolute/path/project
 ```
 
-В официальном реестре ищи [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest). [В пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb) уже входят зависимости Node. Для запуска нужны Git в PATH и совместимая версия Node.js.
+В официальном реестре ищи [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest). [В пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.1/agent-memory-diff.mcpb) уже входят зависимости Node. Для запуска нужны Git в PATH и совместимая версия Node.js.
 
 <details>
 <summary><b>Ручная настройка Codex, Claude Code, Cursor и VS Code</b></summary>
