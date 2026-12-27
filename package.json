@@ -1,0 +1,33 @@
+{
+  "name": "agent-memory-diff",
+  "version": "0.1.0",
+  "description": "Evidence from Git, tests and GitHub before an agent edits a function",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vincere-mori/agent-memory-diff.git"
+  },
+  "keywords": ["git-history", "mcp-server", "agent-skills", "regression-testing"],
+  "type": "module",
+  "bin": {
+    "agent-memory-diff": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "skills",
+    "README.ru.md",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "demo": "node examples/demo.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3",
+    "typescript": "^5.9.3"
+  }
+}

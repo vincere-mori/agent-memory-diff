@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agent-memory-diff": {
+      "command": "node",
+      "args": [
+        "/absolute/path/project/node_modules/agent-memory-diff/src/cli.js",
+        "mcp",
+        "--repo",
+        "/absolute/path/project"
+      ]
+    }
+  }
+}
