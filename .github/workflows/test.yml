@@ -26,6 +26,8 @@ jobs:
           cd smoke
           echo '{"private":true}' > package.json
           npm install --ignore-scripts --no-audit "../$package"
+          npx --offline agent-memory-diff --version
+          npx --offline agent-memory-diff demo
           npx --offline agent-memory-diff install-skill codex
           cmp .agents/skills/agent-memory-diff/SKILL.md ../skills/agent-memory-diff/SKILL.md
           npx --offline agent-memory-diff --repo .. src/history.js classify

@@ -1,16 +1,19 @@
 {
   "name": "agent-memory-diff",
-  "version": "0.1.0",
-  "description": "Evidence from Git, tests and GitHub before an agent edits a function",
+  "mcpName": "io.github.vincere-mori/agent-memory-diff",
+  "version": "0.1.1",
+  "description": "Trace a function through Git to find earlier fixes, regression tests and GitHub discussions before editing.",
+  "homepage": "https://github.com/vincere-mori/agent-memory-diff#readme",
+  "bugs": "https://github.com/vincere-mori/agent-memory-diff/issues",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vincere-mori/agent-memory-diff.git"
   },
-  "keywords": ["git-history", "mcp-server", "agent-skills", "regression-testing"],
+  "keywords": ["git", "git-history", "mcp", "mcp-server", "agent-skills", "regression-testing", "codex", "claude-code", "cursor", "cli"],
   "type": "module",
   "bin": {
-    "agent-memory-diff": "./src/cli.js"
+    "agent-memory-diff": "src/cli.js"
   },
   "files": [
     "src",
@@ -22,7 +25,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "demo": "node examples/demo.js",
+    "demo": "node src/cli.js demo",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

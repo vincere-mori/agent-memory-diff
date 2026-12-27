@@ -1,19 +1,26 @@
 <div align="center">
 
-<img src="assets/history-ru.svg" alt="AgentMemory Diff. В демопроекте правка для Safari вернула видимую высоту экрана при открытой клавиатуре." width="960">
+<img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/history-ru.svg" alt="AgentMemory Diff. В демопроекте правка для Safari вернула видимую высоту экрана при открытой клавиатуре." width="960">
 
 ### История одной функции перед правкой кода
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-active-26866c?style=flat-square)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest)
+[![npm](https://img.shields.io/npm/v/agent-memory-diff?style=flat-square&color=cb3837)](https://www.npmjs.com/package/agent-memory-diff)
 [![Release](https://img.shields.io/github/v/release/vincere-mori/agent-memory-diff?style=flat-square&color=4775bd)](https://github.com/vincere-mori/agent-memory-diff/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/vincere-mori/agent-memory-diff/test.yml?branch=main&label=tests&style=flat-square)](https://github.com/vincere-mori/agent-memory-diff/actions/workflows/test.yml)
-[![MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](https://github.com/vincere-mori/agent-memory-diff/blob/main/LICENSE)
 
-[English](README.md) | **Русский**
+[English](https://github.com/vincere-mori/agent-memory-diff/blob/main/README.md) | **Русский**
 
 [**Скачать MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Подключить агента**](#подключение) &nbsp; / &nbsp; [**Демо**](#демо) &nbsp; / &nbsp; [**CLI**](#cli)
 
 </div>
+
+**Попробуй без клонирования проекта.** Нужны Node.js 22.12+ и Git.
+
+```sh
+npx agent-memory-diff demo
+```
 
 Агент предлагает упростить строку кода. Месяц назад такая же правка сломала вёрстку в Safari. **AgentMemory Diff** находит старый diff и тест, который добавили при исправлении. Агент может проверить поведение функции до правки.
 
@@ -22,7 +29,7 @@
 | Что нужно | С чего начать |
 | --- | --- |
 | Дать клиенту инструмент | [Скачай пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb), открой в совместимом клиенте и выбери доверенный Git-репозиторий. |
-| Научить агента проверять историю | Установи [Skill](skills/agent-memory-diff/SKILL.md) командой ниже. |
+| Научить агента проверять историю | Установи [Skill](https://github.com/vincere-mori/agent-memory-diff/blob/main/skills/agent-memory-diff/SKILL.md) командой ниже. |
 | Проверить код из терминала | [Установи CLI](#cli) в нужном проекте. |
 
 ### Навык для агента
@@ -40,6 +47,12 @@ npx skills add vincere-mori/agent-memory-diff --skill agent-memory-diff
 
 ### MCP-сервер
 
+Для клиента с поддержкой stdio укажи команду запуска с полным путём к своему проекту.
+
+```sh
+npx -y agent-memory-diff@0.1.1 mcp --repo /absolute/path/project
+```
+
 В официальном реестре ищи [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest). [В пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb) уже входят зависимости Node. Для запуска нужны Git в PATH и совместимая версия Node.js.
 
 <details>
@@ -49,10 +62,10 @@ npx skills add vincere-mori/agent-memory-diff --skill agent-memory-diff
 
 | Клиент | ID навыка для CLI | Папка навыков | Конфигурация MCP |
 | --- | --- | --- | --- |
-| Codex | `codex` | `.agents/skills` | [`.codex/config.toml`](examples/codex.toml) |
-| Claude Code | `claude-code` | `.claude/skills` | [`.mcp.json`](examples/mcp.json) |
-| Cursor | `cursor` | `.cursor/skills` | [`.cursor/mcp.json`](examples/mcp.json) |
-| GitHub Copilot (VS Code) | `copilot` | `.github/skills` | [`.vscode/mcp.json`](examples/vscode.json) |
+| Codex | `codex` | `.agents/skills` | [`.codex/config.toml`](https://github.com/vincere-mori/agent-memory-diff/blob/main/examples/codex.toml) |
+| Claude Code | `claude-code` | `.claude/skills` | [`.mcp.json`](https://github.com/vincere-mori/agent-memory-diff/blob/main/examples/mcp.json) |
+| Cursor | `cursor` | `.cursor/skills` | [`.cursor/mcp.json`](https://github.com/vincere-mori/agent-memory-diff/blob/main/examples/mcp.json) |
+| GitHub Copilot (VS Code) | `copilot` | `.github/skills` | [`.vscode/mcp.json`](https://github.com/vincere-mori/agent-memory-diff/blob/main/examples/vscode.json) |
 
 Можно установить навык из пакета командой `npx agent-memory-diff install-skill codex`. Подставь нужный ID из таблицы. Команда добавит файл в папку проекта и сохранит уже существующие инструкции.
 
@@ -74,10 +87,7 @@ npx skills add vincere-mori/agent-memory-diff --skill agent-memory-diff
 ## Демо
 
 ```sh
-git clone https://github.com/vincere-mori/agent-memory-diff.git
-cd agent-memory-diff
-npm ci
-npm run demo
+npx agent-memory-diff demo --json
 ```
 
 Демо создаёт временный репозиторий, проверяет одну функцию и удаляет репозиторий. В соседней функции есть ещё одна регрессия. В отчёт она не попадёт.
@@ -109,10 +119,16 @@ Related test candidates
 
 ## CLI
 
-Нужны Node.js 22.12+ и Git. Для поиска функций Python нужен ещё Python 3.9+. Выполни команду в проекте, который хочешь проверить.
+Скопируй адрес из редактора и запусти команду в своём Git-проекте. В записи `файл:строка:столбец` столбец игнорируется.
 
 ```sh
-npm install -D https://codeload.github.com/vincere-mori/agent-memory-diff/tar.gz/refs/tags/v0.1.0
+npx agent-memory-diff src/app.py:32:8
+```
+
+Для поиска функций Python нужен Python 3.9+. Если хочешь закрепить версию CLI в проекте, установи пакет локально.
+
+```sh
+npm install -D agent-memory-diff
 ```
 
 Пути указываются относительно корня Git. Поиск по имени и строке работает для JS, JSX, TS, TSX и Python. Диапазон строк включает обе границы и подходит для любых текстовых файлов.
@@ -120,7 +136,7 @@ npm install -D https://codeload.github.com/vincere-mori/agent-memory-diff/tar.gz
 ```sh
 npx agent-memory-diff src/mobile.ts calculateViewportHeight
 npx agent-memory-diff src/client.py Client.request --json
-npx agent-memory-diff src/page.tsx --line 42 --limit 5
+npx agent-memory-diff src/page.tsx:42 --limit 5
 npx agent-memory-diff src/main.rs --range 23:48 --ref HEAD~1
 npx agent-memory-diff src/mobile.ts --line 5 --github OWNER/REPO
 ```
@@ -133,4 +149,4 @@ npx agent-memory-diff src/mobile.ts --line 5 --github OWNER/REPO
 - Для поиска обсуждений авторизуйся в [GitHub CLI](https://cli.github.com/) и добавь `--github OWNER/REPO` к аргументам CLI или MCP-сервера. В GitHub уйдут имя репозитория, хеши коммитов и номера обсуждений. Инструмент ищет PR для трёх последних изменений и проверяет явные ссылки на Issues и PR. Лимит составляет пять обсуждений и до четырёх выдержек из комментариев в каждом.
 - Локальный анализ работает без подключения к GitHub. Отчёт может содержать закрытый код и недоверенный текст. MCP передаёт отчёт клиенту, который может отправить его провайдеру модели.
 
-[Лицензия MIT](LICENSE) | [Сообщить об ошибке](https://github.com/vincere-mori/agent-memory-diff/issues)
+[Лицензия MIT](https://github.com/vincere-mori/agent-memory-diff/blob/main/LICENSE) | [Сообщить об ошибке](https://github.com/vincere-mori/agent-memory-diff/issues)

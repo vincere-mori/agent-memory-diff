@@ -9,6 +9,7 @@ import { createFixture } from "../examples/fixture.js";
 import { analyze } from "../src/history.js";
 import { locate } from "../src/symbols.js";
 import { discussions } from "../src/github.js";
+import pkg from "../package.json" with { type: "json" };
 
 const file = "mobile.ts";
 const symbol = "calculateViewportHeight";
@@ -93,6 +94,30 @@ test("CLI emits JSON and uses committed lines if the checkout changed", () => {
   const r = JSON.parse(raw);
   assert.match(r.warnings[0], /Uncommitted/);
   assert.equal(r.commits.length, 3);
+});
+
+test("CLI accepts editor locations and rejects conflicting targets", () => {
+  const cli = (...args) => execFileSync(process.execPath,
+    ["src/cli.js", "--repo", repo, ...args], { encoding: "utf8", stdio: "pipe" });
+  assert.equal(cli("--version").trim(), pkg.version);
+  for (const location of [file + ":2", file + ":2:13"]) {
+    const report = JSON.parse(cli(location, "--limit", "1", "--json"));
+    assert.equal(report.target.name, symbol);
+    assert.equal(report.commits.length, 1);
+  }
+  assert.throws(() => cli(file + ":2", "--line", "1"), /FILE:LINE/);
+  assert.throws(() => cli(file + ":2", symbol), /FILE:LINE/);
+});
+
+test("CLI demo works outside a checkout and ignores inherited Git paths", () => {
+  const output = execFileSync(process.execPath, [resolve("src/cli.js"), "demo", "--json"], {
+    cwd: join(repo, ".."),
+    env: { ...process.env, GIT_DIR: join(repo, "missing", ".git"), GIT_WORK_TREE: join(repo, "missing") }
+  });
+  const report = JSON.parse(output);
+  assert.equal(report.target.name, symbol);
+  assert.equal(report.regressionMentions, 1);
+  assert.equal(report.tests[0].file, "tests/mobile/keyboard.spec.ts");
 });
 
 test("project skills install without overwriting local instructions", () => {

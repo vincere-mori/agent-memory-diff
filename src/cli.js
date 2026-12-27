@@ -2,16 +2,20 @@
 import { constants, copyFileSync, lstatSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import pkg from "../package.json" with { type: "json" };
 import { analyze } from "./history.js";
 import { formatReport } from "./format.js";
 
-const help = `agent-memory-diff FILE [SYMBOL] [options]
+const help = `AgentMemory Diff - check a function's Git history before editing.
+
+agent-memory-diff demo [--json]
+agent-memory-diff FILE [SYMBOL] [options]
 agent-memory-diff mcp --repo PATH [--github OWNER/REPO]
 agent-memory-diff install-skill codex|claude-code|cursor|copilot [--repo PATH]
 
 Examples:
   agent-memory-diff src/mobile.ts calculateViewportHeight
-  agent-memory-diff src/app.py --line 32 --json
+  agent-memory-diff src/app.py:32 --json
   agent-memory-diff src/lib.rs --range 10:30 --ref HEAD~1
 
 FILE is relative to the repository root. Use Class.method for duplicate names.
@@ -22,6 +26,7 @@ FILE is relative to the repository root. Use Class.method for duplicate names.
   --limit N           Latest 1-50 changes (default: 12)
   --github OWNER/REPO Fetch linked GitHub discussions using gh
   --json              Print machine-readable output
+  -v, --version       Print the installed version
   --help              Show this help`;
 
 function installSkill(repo, agent) {
@@ -47,16 +52,30 @@ async function main() {
     options: {
       repo: { type: "string", default: "." }, ref: { type: "string" },
       line: { type: "string" }, range: { type: "string" }, limit: { type: "string" },
-      github: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" }
+      github: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" },
+      version: { type: "boolean", short: "v" }
     }
   });
-  const [file, symbol] = positionals;
+  let [file, symbol] = positionals;
+  if (values.version) return console.log(pkg.version);
   if (values.help || !file) return console.log(help);
   if (positionals.length > 2) throw new Error("Too many arguments. See --help.");
+  if (file === "demo" && !symbol && !values.line && !values.range) {
+    if (Object.keys(values).some(key => !["repo", "json"].includes(key)))
+      throw new Error("The demo runs locally. Use demo or demo --json.");
+    return import("../examples/demo.js");
+  }
   if (file === "install-skill") return installSkill(values.repo, symbol);
   if (file === "mcp" && !symbol) {
     const { serve } = await import("./mcp.js");
     return serve(values.repo, values.github);
+  }
+  const location = /^(.+?):(\d+)(?::\d+)?$/.exec(file);
+  if (location) {
+    if (symbol || values.line !== undefined || values.range !== undefined)
+      throw new Error("Use FILE:LINE on its own, without a symbol, --line or --range.");
+    file = location[1];
+    values.line = location[2];
   }
   const report = await analyze(values.repo, {
     file, symbol, ref: values.ref, range: values.range,
