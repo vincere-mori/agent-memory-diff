@@ -32,7 +32,7 @@ Related test candidates
 Нужны **Node.js 22.12+** и **Git**. Для поиска функций Python нужен ещё Python 3.9+. Выполни команды в корне Git-проекта, с которым работает агент.
 
 ```sh
-npm install -D https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff-0.1.0.tgz
+npm install -D https://codeload.github.com/vincere-mori/agent-memory-diff/tar.gz/refs/tags/v0.1.0
 npx agent-memory-diff install-skill codex
 ```
 

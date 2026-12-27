@@ -32,7 +32,7 @@ The test simulates an 840px window with 500px visible. The proposed change retur
 Use **Node.js 22.12+** and **Git**. Python symbol lookup also needs Python 3.9+. Run these commands at the root of the Git project you want to work on.
 
 ```sh
-npm install -D https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff-0.1.0.tgz
+npm install -D https://codeload.github.com/vincere-mori/agent-memory-diff/tar.gz/refs/tags/v0.1.0
 npx agent-memory-diff install-skill codex
 ```
 
