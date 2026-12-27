@@ -9,12 +9,23 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: npm ci
       - run: npm test
+      - name: Check the packaged CLI and skill
+        shell: bash
+        run: |
+          package=$(npm pack --silent)
+          mkdir smoke
+          cd smoke
+          echo '{"private":true}' > package.json
+          npm install --ignore-scripts --no-audit "../$package"
+          npx --offline agent-memory-diff install-skill codex
+          cmp .agents/skills/agent-memory-diff/SKILL.md ../skills/agent-memory-diff/SKILL.md
+          npx --offline agent-memory-diff --repo .. src/history.js classify
