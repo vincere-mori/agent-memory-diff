@@ -1,0 +1,49 @@
+{
+  "manifest_version": "0.3",
+  "name": "agent-memory-diff",
+  "display_name": "AgentMemory Diff",
+  "version": "0.1.0",
+  "description": "Trace a function through Git to find earlier fixes and related tests before editing it.",
+  "author": {
+    "name": "vincere-mori",
+    "url": "https://github.com/vincere-mori"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincere-mori/agent-memory-diff"
+  },
+  "homepage": "https://github.com/vincere-mori/agent-memory-diff",
+  "server": {
+    "type": "node",
+    "entry_point": "src/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/src/cli.js",
+        "mcp",
+        "--repo",
+        "${user_config.repo}"
+      ]
+    }
+  },
+  "user_config": {
+    "repo": {
+      "type": "directory",
+      "title": "Git repository",
+      "description": "Select a trusted local Git checkout. Reports can include source code and commit messages. Git is required on PATH.",
+      "required": true
+    }
+  },
+  "tools": [
+    {
+      "name": "explain_history",
+      "description": "Read committed changes and candidate tests for one function or line range."
+    }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.12.0"
+    }
+  }
+}

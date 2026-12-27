@@ -1,0 +1,40 @@
+name: Publish MCP server
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check the published bundle
+        run: |
+          curl -fsSL "$(jq -r '.packages[0].identifier' server.json)" -o server.mcpb
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  server.mcpb" | sha256sum -c -
+          unzip -p server.mcpb manifest.json | cmp - manifest.json
+          npx --yes @anthropic-ai/mcpb@2.1.2 validate manifest.json
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and install the MCP Registry publisher
+        run: |
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.45/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo 'bc5788bfe84a5766eaed844a17116c12dc4ea1e90d840fa2fa723f7561d05a83  publisher.tgz' | sha256sum -c -
+          tar xzf publisher.tgz mcp-publisher
+      - name: Publish using the repository identity
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

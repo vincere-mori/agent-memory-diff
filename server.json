@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vincere-mori/agent-memory-diff",
+  "title": "AgentMemory Diff",
+  "description": "Trace a function through Git to find earlier fixes and related tests before editing it.",
+  "repository": {
+    "url": "https://github.com/vincere-mori/agent-memory-diff",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.0/agent-memory-diff.mcpb",
+      "fileSha256": "d81a2bc6f935f454af41fa9afb34cb54ecb2e71714a5e2fb82cdc4db3c8cc173",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
