@@ -1,7 +1,7 @@
 {
   "name": "agent-memory-diff",
   "mcpName": "io.github.vincere-mori/agent-memory-diff",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Trace a function through Git to find earlier fixes, regression tests and GitHub discussions before editing.",
   "homepage": "https://github.com/vincere-mori/agent-memory-diff#readme",
   "bugs": "https://github.com/vincere-mori/agent-memory-diff/issues",
