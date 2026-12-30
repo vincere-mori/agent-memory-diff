@@ -24,6 +24,12 @@ npx agent-memory-diff demo
 
 An agent wants to simplify a line of code. The same change broke Safari last month. **AgentMemory Diff** finds the earlier patch and the test added with the fix, so the agent can check the behavior before editing.
 
+> <a href="https://github.com/apps/agentmemory-diff"><img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/github-app.svg" width="26" height="26" alt="GitHub App" align="absmiddle"></a> &nbsp; **AgentMemory Diff for GitHub**
+>
+> When a PR undoes a bug fix, the bot links to the original commit and its test in a comment. It also checks up to 10 recent PRs on installation without commenting on them.
+>
+> [**Install on GitHub**](https://github.com/apps/agentmemory-diff/installations/new) / [Try the Safari demo](https://agentmemory-diff.onrender.com/)<br><sub>14-day trial for the GitHub App. The MCP server and CLI stay free.</sub>
+
 ## Connect an agent
 
 | Want to… | Start here |

@@ -24,6 +24,12 @@ npx agent-memory-diff demo
 
 Агент предлагает упростить строку кода. Месяц назад такая же правка сломала вёрстку в Safari. **AgentMemory Diff** находит старый diff и тест, который добавили при исправлении. Агент может проверить поведение функции до правки.
 
+> <a href="https://github.com/apps/agentmemory-diff"><img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/github-app.svg" width="26" height="26" alt="GitHub App" align="absmiddle"></a> &nbsp; **AgentMemory Diff для GitHub**
+>
+> Если в PR вернётся старый баг, бот оставит ссылки на коммит с исправлением и связанный тест. После установки бот проверит до 10 последних PR без комментариев.
+>
+> [**Установить в GitHub**](https://github.com/apps/agentmemory-diff/installations/new) / [Демо с Safari](https://agentmemory-diff.onrender.com/)<br><sub>Пробный период бота длится 14 дней. MCP-сервер и CLI остаются бесплатными.</sub>
+
 ## Подключение
 
 | Что нужно | С чего начать |
