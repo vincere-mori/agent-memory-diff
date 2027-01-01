@@ -16,7 +16,7 @@
 
 **English** | [Русский](https://github.com/vincere-mori/agent-memory-diff/blob/main/README.ru.md)
 
-[**Download MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.1/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Connect an agent**](#connect-an-agent) &nbsp; / &nbsp; [**Run the demo**](#run-the-demo) &nbsp; / &nbsp; [**CLI**](#cli)
+[**Download MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Connect an agent**](#connect-an-agent) &nbsp; / &nbsp; [**Run the demo**](#run-the-demo) &nbsp; / &nbsp; [**CLI**](#cli)
 
 </div>
 
@@ -38,7 +38,7 @@ An agent wants to simplify a line of code. The same change broke Safari last mon
 
 | Want to… | Start here |
 | --- | --- |
-| Give a desktop client a tool | [Download the MCP bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.1/agent-memory-diff.mcpb), open it in an MCPB client and choose a trusted Git checkout. |
+| Give a desktop client a tool | [Download the MCP bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb), open it in an MCPB client and choose a trusted Git checkout. |
 | Teach an agent when to check history | Install the [Agent Skill](https://github.com/vincere-mori/agent-memory-diff/blob/main/skills/agent-memory-diff/SKILL.md) below. |
 | Inspect code from a terminal | [Install the CLI](#cli) in the project you want to inspect. |
 
@@ -60,10 +60,10 @@ Restart the agent. The skill prefers the project's `explain_history` MCP tool, t
 For a stdio client, use this launch command with the absolute path to your project.
 
 ```sh
-npx -y agent-memory-diff@0.1.1 mcp --repo /absolute/path/project
+npx -y agent-memory-diff@0.1.3 mcp --repo /absolute/path/project
 ```
 
-Find [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest) in the official registry. The [MCPB bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.1/agent-memory-diff.mcpb) includes the Node dependencies. You still need Git on PATH and a compatible Node runtime.
+Find [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest) in the official registry. The [MCPB bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb) includes the Node dependencies. You still need Git on PATH and a compatible Node runtime.
 
 <details>
 <summary><b>Manual setup for Codex, Claude Code, Cursor and VS Code</b></summary>

@@ -144,11 +144,38 @@ test("MCP client can discover and query a read-only tool", async () => {
     }));
     const { tools } = await client.listTools();
     assert.equal(tools[0].name, "explain_history");
-    const answer = await client.callTool({ name: "explain_history", arguments: { file, symbol } });
+    assert.deepEqual(tools[0].annotations, {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    });
+    const query = { name: "explain_history", arguments: { file, symbol } };
+    const answer = await client.callTool(query);
     assert.match(answer.content[0].text, /Safari keyboard regression/);
     assert.doesNotMatch(answer.content[0].text, /unrelated regression/);
+    assert.deepEqual(await client.callTool(query), answer);
     const bad = await client.callTool({ name: "explain_history", arguments: { file: "../x", symbol } });
     assert.equal(bad.isError, true);
+  } finally {
+    await client.close();
+  }
+});
+
+test("GitHub mode declares network access and keeps history queries read-only", async () => {
+  const client = new Client({ name: "smoke", version: "1.0" });
+  try {
+    await client.connect(new StdioClientTransport({
+      command: process.execPath,
+      args: [resolve("src/cli.js"), "mcp", "--repo", repo, "--github", "example/project"]
+    }));
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools[0].annotations, {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true
+    });
   } finally {
     await client.close();
   }

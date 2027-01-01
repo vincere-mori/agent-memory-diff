@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "agent-memory-diff",
   "display_name": "AgentMemory Diff",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "description": "Trace a function through Git to find earlier fixes and related tests before editing it.",
   "author": {
     "name": "vincere-mori",
