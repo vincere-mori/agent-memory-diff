@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/history-ru.svg" alt="AgentMemory Diff. В демопроекте правка для Safari вернула видимую высоту экрана при открытой клавиатуре." width="960">
+<picture>
+  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/agentmemory-mobile.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/history-ru.svg">
+  <img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/agentmemory.svg" width="100%" alt="AgentMemory Diff. В примере с Safari над клавиатурой видно 500 пикселей из 840.">
+</picture>
 
 ### История одной функции перед правкой кода
 

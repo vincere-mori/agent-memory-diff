@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/history-en.svg" alt="AgentMemory Diff. In the demo project a Safari fix restores the visible height when the keyboard opens." width="960">
+<picture>
+  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/agentmemory-mobile.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/history-en.svg">
+  <img src="https://raw.githubusercontent.com/vincere-mori/agent-memory-diff/main/assets/agentmemory.svg" width="100%" alt="AgentMemory Diff. The Safari demo shows 500 of 840 pixels above the keyboard.">
+</picture>
 
 ### Git history for the function your agent is about to change
 
