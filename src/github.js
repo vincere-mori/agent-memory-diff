@@ -45,6 +45,21 @@ export async function discussions(repo, commits, warnings, target, get = api) {
   } catch (error) {
     problem(error);
   }
+  let pageBudget = 12;
+  async function comments(path) {
+    const rows = [];
+    for (let page = 1; ; page++) {
+      if (page > 5 || pageBudget-- <= 0) {
+        const warning = "GitHub comment page limit reached. Some discussions are incomplete.";
+        if (!warnings.includes(warning)) warnings.push(warning);
+        break;
+      }
+      const items = await get(base + path + "?per_page=100" + (page === 1 ? "" : "&page=" + page));
+      rows.push(...items);
+      if (items.length < 100) break;
+    }
+    return rows;
+  }
   let attempts = 0;
   for (const [number, sources] of queue) {
     if (++attempts > 5) {
@@ -60,15 +75,15 @@ export async function discussions(repo, commits, warnings, target, get = api) {
       results.push(item);
       if (thread.pull_request) {
         for (const sha of sources) refs(thread.body || "", sha);
-        const inline = await get(base + "/pulls/" + number + "/comments?per_page=100");
+        const inline = await comments("/pulls/" + number + "/comments");
         for (const c of inline) {
           if (c.path !== target.file || (symbol && !relevant(c.diff_hunk) && !relevant(c.body))) continue;
           item.comments.push({ url: c.html_url, body: excerpt(c.body), source: "review" });
         }
       }
       if (thread.comments) {
-        const comments = await get(base + "/issues/" + number + "/comments?per_page=100");
-        for (const c of comments) {
+        const replies = await comments("/issues/" + number + "/comments");
+        for (const c of replies) {
           if (relevant(c.body)) item.comments.push({ url: c.html_url, body: excerpt(c.body), source: "comment" });
         }
       }
@@ -78,6 +93,7 @@ export async function discussions(repo, commits, warnings, target, get = api) {
     }
   }
   for (const item of results) {
+    if (item.comments.length > 4) warnings.push("Only four matching comments shown for #" + item.number + ".");
     item.comments = item.comments.slice(0, 4);
     item.commits = [...queue.get(item.number)];
   }

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "agent-memory-diff",
   "display_name": "AgentMemory Diff",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Trace a function through Git to find earlier fixes and related tests before editing it.",
   "author": {
     "name": "vincere-mori",
@@ -39,6 +39,22 @@
     {
       "name": "explain_history",
       "description": "Read committed changes and candidate tests for one function or line range."
+    },
+    {
+      "name": "check_staged",
+      "description": "Inspect staged changes without modifying the index."
+    },
+    {
+      "name": "risk_map",
+      "description": "Rank functions by past fixes and regression mentions."
+    },
+    {
+      "name": "change_impact",
+      "description": "Find possible callers and related tests."
+    },
+    {
+      "name": "recover_tests",
+      "description": "List or preview missing tests from history."
     }
   ],
   "compatibility": {

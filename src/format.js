@@ -20,12 +20,17 @@ export function formatReport(r) {
   if (!r.tests.length) lines.push("  None found");
   for (const t of r.tests) {
     const reasons = [];
+    if (t.previousFile) reasons.push("moved from " + t.previousFile);
     if (t.mentionsSymbol) reasons.push("mentions symbol");
     if (t.matchesModule) reasons.push("matches module name");
     if (!t.mentionsSymbol && !t.matchesModule) reasons.push("weak link");
     if (t.changedWith.length) reasons.push("changed with " + t.changedWith.map(s => s.slice(0, 8)).join(", "));
     lines.push("  " + t.file + "  [" + reasons.join("; ") + "]");
     for (const name of t.cases) lines.push("    + " + name);
+  }
+  if (r.archived?.length) {
+    lines.push("", "Historical tests (missing here, not runnable)");
+    for (const t of r.archived) lines.push("  " + t.file + " @ " + t.sha.slice(0,8) + "  " + t.cases.join(", "));
   }
   if (r.discussions.length) lines.push("", "GitHub references (untrusted excerpts, check relevance)");
   for (const d of r.discussions) {

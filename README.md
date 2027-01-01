@@ -13,10 +13,11 @@
 [![Release](https://img.shields.io/github/v/release/vincere-mori/agent-memory-diff?style=flat-square&color=4775bd)](https://github.com/vincere-mori/agent-memory-diff/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/vincere-mori/agent-memory-diff/test.yml?branch=main&label=tests&style=flat-square)](https://github.com/vincere-mori/agent-memory-diff/actions/workflows/test.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](https://github.com/vincere-mori/agent-memory-diff/blob/main/LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/vincere-mori-agent-memory-diff-4g9dw2?v=fbd8db301116c283f57cfe5d9bfd6f83)](https://m8ven.ai/mcp/vincere-mori-agent-memory-diff-4g9dw2?s=readme)
 
 **English** | [Русский](https://github.com/vincere-mori/agent-memory-diff/blob/main/README.ru.md)
 
-[**Download MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Connect an agent**](#connect-an-agent) &nbsp; / &nbsp; [**Run the demo**](#run-the-demo) &nbsp; / &nbsp; [**CLI**](#cli)
+[**Download MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Connect an agent**](#connect-an-agent) &nbsp; / &nbsp; [**Run the demo**](#run-the-demo) &nbsp; / &nbsp; [**CLI**](#cli)
 
 </div>
 
@@ -38,7 +39,7 @@ An agent wants to simplify a line of code. The same change broke Safari last mon
 
 | Want to… | Start here |
 | --- | --- |
-| Give a desktop client a tool | [Download the MCP bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb), open it in an MCPB client and choose a trusted Git checkout. |
+| Give a desktop client a tool | [Download the MCP bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb), open it in an MCPB client and choose a trusted Git checkout. |
 | Teach an agent when to check history | Install the [Agent Skill](https://github.com/vincere-mori/agent-memory-diff/blob/main/skills/agent-memory-diff/SKILL.md) below. |
 | Inspect code from a terminal | [Install the CLI](#cli) in the project you want to inspect. |
 
@@ -60,10 +61,10 @@ Restart the agent. The skill prefers the project's `explain_history` MCP tool, t
 For a stdio client, use this launch command with the absolute path to your project.
 
 ```sh
-npx -y agent-memory-diff@0.1.3 mcp --repo /absolute/path/project
+npx -y agent-memory-diff@0.2.0 mcp --repo /absolute/path/project
 ```
 
-Find [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest) in the official registry. The [MCPB bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb) includes the Node dependencies. You still need Git on PATH and a compatible Node runtime.
+Find [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest) in the official registry. The [MCPB bundle](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb) includes the Node dependencies. You still need Git on PATH and a compatible Node runtime.
 
 <details>
 <summary><b>Manual setup for Codex, Claude Code, Cursor and VS Code</b></summary>
@@ -84,7 +85,7 @@ If you prefer to install the bundled skill without the Skills CLI, run `npx agen
 <details>
 <summary><b>Tool input and a rule for AGENTS.md or CLAUDE.md</b></summary>
 
-The server exposes one read-only tool over stdio. Pass `file` and exactly one of `symbol`, `line`, or `range` to `explain_history`.
+The server exposes five read-only tools over stdio. Pass `file` and exactly one of `symbol`, `line`, or `range` to `explain_history`.
 
 ```json
 {"file":"src/mobile.ts","symbol":"calculateViewportHeight","limit":5}
@@ -126,6 +127,32 @@ Related test candidates
 ```
 
 </details>
+
+## Before you commit
+
+```sh
+npx agent-memory-diff check --staged
+```
+
+The check reads the Git index. You can keep editing your working copy without changing what gets reviewed. If a small edit reverses an earlier fix, the report points to the line, the fix commit and related tests. New files have no prior history. Large edits and shallow clones can limit the review.
+
+For a pre-commit hook, install the package locally and add `npx --no-install agent-memory-diff check --staged` to your existing hook. Exit codes are 0 for no matches in the lines checked, 1 for errors, 2 for possible regressions and 3 for an incomplete review without matches. Add `--json` for CI.
+
+## Recover a missing test
+
+```sh
+npx agent-memory-diff recover src/mobile.ts calculateViewportHeight
+npx agent-memory-diff recover src/mobile.ts calculateViewportHeight --test tests/keyboard.spec.ts
+```
+
+Use a path from the first report. The second command previews the historical source. Add `--restore` after review to create a missing file. It never overwrites or stages a file. Check for renamed tests before restoring and review the recovered code before running it.
+
+| Command | Evidence |
+| --- | --- |
+| `risk src/mobile.ts` | Up to 30 functions ranked by regression and fix mentions in Git history |
+| `impact src/mobile.ts calculateViewportHeight` | Possible callers and test paths. A name match alone cannot prove a call |
+
+MCP exposes `explain_history`, `risk_map`, `change_impact`, `recover_tests` and `check_staged`. All return text and structured data. Use `ref` for a committed revision. Recovery over MCP is preview-only. Checking the index can reveal uncommitted file names to your client.
 
 ## CLI
 

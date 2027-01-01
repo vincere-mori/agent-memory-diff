@@ -7,12 +7,12 @@
     "url": "https://github.com/vincere-mori/agent-memory-diff",
     "source": "github"
   },
-  "version": "0.1.3",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb",
-      "fileSha256": "12e31685efa7ef44d8a4ed04f8875d6366e618831913f01e114e765f79a12916",
+      "identifier": "https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb",
+      "fileSha256": "7dea5e1f2a31ba0c21225382fdfdad1d0ed81cac8fbc43cee7f6ca43d42589bd",
       "transport": {
         "type": "stdio"
       }
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "identifier": "agent-memory-diff",
-      "version": "0.1.3",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

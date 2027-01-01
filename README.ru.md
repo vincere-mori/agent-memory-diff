@@ -13,10 +13,11 @@
 [![Release](https://img.shields.io/github/v/release/vincere-mori/agent-memory-diff?style=flat-square&color=4775bd)](https://github.com/vincere-mori/agent-memory-diff/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/vincere-mori/agent-memory-diff/test.yml?branch=main&label=tests&style=flat-square)](https://github.com/vincere-mori/agent-memory-diff/actions/workflows/test.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](https://github.com/vincere-mori/agent-memory-diff/blob/main/LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/vincere-mori-agent-memory-diff-4g9dw2?v=fbd8db301116c283f57cfe5d9bfd6f83)](https://m8ven.ai/mcp/vincere-mori-agent-memory-diff-4g9dw2?s=readme)
 
 [English](https://github.com/vincere-mori/agent-memory-diff/blob/main/README.md) | **Русский**
 
-[**Скачать MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Подключить агента**](#подключение) &nbsp; / &nbsp; [**Демо**](#демо) &nbsp; / &nbsp; [**CLI**](#cli)
+[**Скачать MCPB**](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb) &nbsp; / &nbsp; [**Подключить агента**](#подключение) &nbsp; / &nbsp; [**Демо**](#демо) &nbsp; / &nbsp; [**CLI**](#cli)
 
 </div>
 
@@ -38,7 +39,7 @@ npx agent-memory-diff demo
 
 | Что нужно | С чего начать |
 | --- | --- |
-| Дать клиенту инструмент | [Скачай пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb), открой в совместимом клиенте и выбери доверенный Git-репозиторий. |
+| Дать клиенту инструмент | [Скачай пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb), открой в совместимом клиенте и выбери доверенный Git-репозиторий. |
 | Научить агента проверять историю | Установи [Skill](https://github.com/vincere-mori/agent-memory-diff/blob/main/skills/agent-memory-diff/SKILL.md) командой ниже. |
 | Проверить код из терминала | [Установи CLI](#cli) в нужном проекте. |
 
@@ -60,10 +61,10 @@ npx skills add vincere-mori/agent-memory-diff --skill agent-memory-diff
 Для клиента с поддержкой stdio укажи команду запуска с полным путём к своему проекту.
 
 ```sh
-npx -y agent-memory-diff@0.1.3 mcp --repo /absolute/path/project
+npx -y agent-memory-diff@0.2.0 mcp --repo /absolute/path/project
 ```
 
-В официальном реестре ищи [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest). [В пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.1.3/agent-memory-diff.mcpb) уже входят зависимости Node. Для запуска нужны Git в PATH и совместимая версия Node.js.
+В официальном реестре ищи [`io.github.vincere-mori/agent-memory-diff`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.vincere-mori%2Fagent-memory-diff/versions/latest). [В пакет MCPB](https://github.com/vincere-mori/agent-memory-diff/releases/download/v0.2.0/agent-memory-diff.mcpb) уже входят зависимости Node. Для запуска нужны Git в PATH и совместимая версия Node.js.
 
 <details>
 <summary><b>Ручная настройка Codex, Claude Code, Cursor и VS Code</b></summary>
@@ -126,6 +127,32 @@ Related test candidates
 ```
 
 </details>
+
+## Перед коммитом
+
+```sh
+npx agent-memory-diff check --staged
+```
+
+Проверка читает изменения из индекса Git. Если в рабочей копии есть ещё правки, они не влияют на результат. При точном возврате небольшого фрагмента из прошлой правки ты увидишь путь, строку, коммит и связанные тесты. Новые файлы не имеют истории. Крупные правки и короткая история могут ограничить анализ.
+
+Для pre-commit добавь `npx --no-install agent-memory-diff check --staged` в существующий хук после локальной установки пакета. Код выхода 0 означает отсутствие совпадений в проверенных строках, 1 - ошибку, 2 - возможную регрессию, 3 - частичный анализ без совпадений. Используй `--json` для автоматизации.
+
+## Как вернуть удалённый тест
+
+```sh
+npx agent-memory-diff recover src/mobile.ts calculateViewportHeight
+npx agent-memory-diff recover src/mobile.ts calculateViewportHeight --test tests/keyboard.spec.ts
+```
+
+Подставь путь из первого отчёта. Вторая команда показывает старый текст. После проверки добавь `--restore`, чтобы создать отсутствующий файл без перезаписи и без добавления в индекс. Проверь, не перенесён ли тест при рефакторинге. Исторический код требует проверки перед запуском.
+
+| Команда | Что показывает |
+| --- | --- |
+| `risk src/mobile.ts` | До 30 функций файла по числу упоминаний регрессий и исправлений в истории |
+| `impact src/mobile.ts calculateViewportHeight` | Упоминания имени в других функциях и возможные тесты. Совпадение имени ещё не доказывает вызов |
+
+В MCP доступны `explain_history`, `risk_map`, `change_impact`, `recover_tests` и `check_staged`. Они возвращают текст и структурированный результат. Для истории можно передать `ref`. Через MCP восстановление ограничено просмотром. Проверка индекса может показать клиенту имена файлов из ещё не опубликованных изменений.
 
 ## CLI
 

@@ -10,6 +10,10 @@ const help = `AgentMemory Diff - check a function's Git history before editing.
 
 agent-memory-diff demo [--json]
 agent-memory-diff FILE [SYMBOL] [options]
+agent-memory-diff check --staged [--json]
+agent-memory-diff recover FILE SYMBOL [--test PATH [--restore]]
+agent-memory-diff risk FILE [--ref REV]
+agent-memory-diff impact FILE SYMBOL [--ref REV]
 agent-memory-diff mcp --repo PATH [--github OWNER/REPO]
 agent-memory-diff install-skill codex|claude-code|cursor|copilot [--repo PATH]
 
@@ -50,6 +54,7 @@ async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      staged: { type: "boolean" }, restore: { type: "boolean" }, test: { type: "string" },
       repo: { type: "string", default: "." }, ref: { type: "string" },
       line: { type: "string" }, range: { type: "string" }, limit: { type: "string" },
       github: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" },
@@ -59,6 +64,27 @@ async function main() {
   let [file, symbol] = positionals;
   if (values.version) return console.log(pkg.version);
   if (values.help || !file) return console.log(help);
+  const command = ["check","impact","recover","risk"].includes(file) ? file : null;
+  if (command) {
+    const { staged, riskMap, impact, recovery, describe } = await import("./inspect.js");
+    const {repo, ref, line, range, json} = values;
+    const allowed = ["repo","json",...(command==="check" ? ["staged"] : ["ref","limit"]),
+      ...(["impact","recover"].includes(command) ? ["line","range"] : []),...(command==="recover" ? ["test","restore"] : [])];
+    if (Object.keys(values).some(k=>!allowed.includes(k)) || positionals.length > (command==="check" ? 1 : command==="risk" ? 2 : 3))
+      throw new Error("Unexpected option or argument for " + command);
+    if(command==="check" && !values.staged) throw new Error("Use check --staged");
+    const query={file:positionals[1], symbol:positionals[2], ref, range,
+      line:line===undefined ? undefined : Number(line),limit:values.limit===undefined ? undefined : Number(values.limit)};
+    const report = command==="check" ? await staged(repo)
+      : command==="risk" ? await riskMap(repo,query)
+      : command==="impact" ? await impact(repo,query)
+      : await recovery(repo,query,values.test,values.restore);
+    console.log(json ? JSON.stringify(report,null,2) : describe(report));
+    if (report.findings?.length) process.exitCode=2;
+    else if (report.limited) process.exitCode=3;
+    return;
+  }
+  if (values.staged || values.restore || values.test !== undefined) throw new Error("Use check or recover. See --help.");
   if (positionals.length > 2) throw new Error("Too many arguments. See --help.");
   if (file === "demo" && !symbol && !values.line && !values.range) {
     if (Object.keys(values).some(key => !["repo", "json"].includes(key)))

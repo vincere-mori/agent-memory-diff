@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { locate } from "./symbols.js";
 import { discussions } from "./github.js";
@@ -45,7 +46,7 @@ export function changedCases(patch) {
   return [...new Set(cases)].slice(0, 4);
 }
 
-async function relatedTests(git, ref, name, commits, sourceFile) {
+async function relatedTests(git, ref, name, commits, sourceFile, warnings) {
   const tests = new Map();
   const moduleName = path.parse(sourceFile).name.toLowerCase();
   const entry = file => {
@@ -74,20 +75,52 @@ async function relatedTests(git, ref, name, commits, sourceFile) {
     }
     for (const file of files) entry(file).changedWith.push(commit.sha);
   }
+  // Historical paths may have been moved or removed since the fix.
+  const missing = [...tests.values()].filter(t => !t.mentionsSymbol);
+  const archived = [];
+  const changes = new Map();
+  for (let i = 0; i < missing.length; i += 30) {
+    const batch = missing.slice(i, i + 30);
+    const present = new Set((await git(["ls-tree", "-rz", "--name-only", ref, "--",
+      ...batch.map(t => ":(literal)" + t.file)])).split("\0"));
+    for (const t of batch) {
+      if (present.has(t.file)) continue;
+      tests.delete(t.file);
+      const sha = t.changedWith[0];
+      if (!changes.has(sha) && changes.size < 8) {
+        const raw = await git(["diff", "--no-ext-diff", "--no-textconv", "--name-status", "-z",
+          "-M", "-l200", "--diff-filter=R", sha, ref, "--"]);
+        const fields = raw.split("\0");
+        const moved = new Map();
+        for (let j = 0; fields[j]; j += 3) moved.set(fields[j+1], fields[j+2]);
+        changes.set(sha, moved);
+      }
+      const to = changes.get(sha)?.get(t.file);
+      if (to && testPath.test(to)) {
+        const current = entry(to);
+        current.previousFile = t.file;
+        current.changedWith = [...new Set([...current.changedWith,...t.changedWith])];
+      } else {
+        archived.push({ ...t, sha });
+      }
+    }
+  }
+  if (archived.length) warnings.push("Historical test paths are missing at this revision. Check for moves before recovering a file.");
+  if (archived.length > 20) warnings.push("Only the first 20 historical test paths are shown.");
   const ranked = [...tests.values()].sort((a, b) => Number(b.mentionsSymbol) - Number(a.mentionsSymbol) ||
     Number(b.matchesModule) - Number(a.matchesModule) || b.changedWith.length - a.changedWith.length ||
     a.file.localeCompare(b.file));
-  for (const t of ranked.slice(0, 8)) {
+  for (const t of [...ranked.slice(0, 8), ...archived.slice(0, 4)]) {
     const sha = t.changedWith[0];
     if (!sha) continue;
     const patch = await git(["show", "--no-ext-diff", "--no-textconv", "--format=", "-U0",
-      sha, "--", ":(literal)" + t.file]);
+      sha, "--", ":(literal)" + (t.previousFile || t.file)]);
     t.cases = changedCases(patch);
   }
-  return ranked;
+  return { tests: ranked, archived: archived.slice(0,20) };
 }
 
-export async function analyze(repo, query, github) {
+export async function openRepo(repo) {
   async function git(args, grep = false, cwd = root) {
     try {
       const { stdout } = await exec("git", ["--no-pager", "-c", "color.ui=false", ...args], {
@@ -101,12 +134,19 @@ export async function analyze(repo, query, github) {
     }
   }
   const root = (await git(["rev-parse", "--show-toplevel"], false, path.resolve(repo))).trimEnd();
+  return {git, root};
+}
+
+export async function analyze(repo, query, github) {
+  const {git, root} = await openRepo(repo);
   const { file: input, ref = "HEAD", limit = 12 } = query;
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new Error("Limit must be 1 to 50");
   if (!input || input.includes("\0") || /[\r\n]/.test(input)) throw new Error("Expected a file path");
   const file = path.relative(root, path.resolve(root, input)).split(path.sep).join("/");
   if (!file || file === ".." || file.startsWith("../") || path.isAbsolute(file))
     throw new Error("File must be inside the repository");
+  if (typeof ref !== "string" || !ref || /[\r\n\0]/.test(ref) || ref.length>255)
+    throw new Error("Expected a short Git revision");
   const revision = (await git(["rev-parse", "--verify", "--end-of-options", ref + "^{commit}"])).trim();
   const source = await git(["cat-file", "blob", revision + ":" + file]);
   if (source.includes("\0")) throw new Error("Binary files are not supported");
@@ -114,14 +154,21 @@ export async function analyze(repo, query, github) {
   const warnings = [];
   if (ref === "HEAD" && (await git(["status", "--porcelain", "--untracked-files=no", "--", ":(literal)" + file])).trim())
     warnings.push("Uncommitted changes to this file are excluded. All lines refer to HEAD.");
-  if ((await git(["rev-parse", "--is-shallow-repository"])).trim() === "true")
+  const shallow = (await git(["rev-parse", "--is-shallow-repository"])).trim() === "true";
+  if (shallow)
     warnings.push("Shallow clone: earlier history may be missing.");
   const raw = await git(["log", "--no-ext-diff", "--no-textconv", "--no-notes", "--no-show-signature",
     "--format=%x00%H%x00%as%x00%B%x00", "-n", String(limit + 1),
     "-L", target.start + "," + target.end + ":" + file, revision]);
   const all = parseLog(raw);
   const commits = all.slice(0, limit);
-  const tests = await relatedTests(git, revision, target.name, commits, file);
+  let shallowBoundary = false;
+  if (shallow) {
+    const shallowFile = (await git(["rev-parse","--path-format=absolute","--git-path","shallow"])).trimEnd();
+    const boundaries = new Set((await readFile(shallowFile, "utf8")).trim().split(/\r?\n/));
+    shallowBoundary = commits.some(c => boundaries.has(c.sha));
+  }
+  const { tests, archived } = await relatedTests(git, revision, target.name, commits, file, warnings);
   const links = github ? await discussions(github, commits, warnings, { ...target, file }) : [];
   if (commits.some(x => x.bulkTestsSkipped))
     warnings.push("Commits touching over 15 tests were skipped for co-change matching.");
@@ -129,6 +176,6 @@ export async function analyze(repo, query, github) {
   return {
     file, revision, target, hasMore: all.length > limit,
     regressionMentions: commits.filter(c => c.kind === "regression-mention").length,
-    commits, tests: tests.slice(0, 20), discussions: links, warnings
+    commits, tests: tests.slice(0, 20), archived, shallowBoundary, discussions: links, warnings
   };
 }

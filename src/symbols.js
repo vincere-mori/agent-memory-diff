@@ -53,6 +53,12 @@ async function jsSymbols(source, file) {
   return rows;
 }
 
+export async function functionsIn(source, file) {
+  if (/\.pyi?$/i.test(file)) return pythonSymbols(source);
+  if (/\.[cm]?[jt]sx?$/i.test(file)) return jsSymbols(source, file);
+  throw new Error("Unsupported language for symbols. Use --range START:END.");
+}
+
 export async function locate(source, file, { symbol, line, range }) {
   if ([symbol, line, range].filter(x => x !== undefined).length !== 1)
     throw new Error("Specify exactly one symbol, --line N or --range START:END");
@@ -63,10 +69,7 @@ export async function locate(source, file, { symbol, line, range }) {
     if (start < 1 || start > end || end > total) throw new Error("Invalid range for " + total + " lines");
     return { start, end };
   }
-  let rows;
-  if (/\.pyi?$/i.test(file)) rows = pythonSymbols(source);
-  else if (/\.[cm]?[jt]sx?$/i.test(file)) rows = await jsSymbols(source, file);
-  else throw new Error("Unsupported language for symbols. Use --range START:END.");
+  let rows = await functionsIn(source, file);
   if (line !== undefined) {
     const matches = rows.filter(x => x.start <= line && x.end >= line)
       .sort((a, b) => (a.end - a.start) - (b.end - b.start));
